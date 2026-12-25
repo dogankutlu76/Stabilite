@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemi Stabilitesi Sınav Simülatörü</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --err: #ef4444;
+    --warn: #f59e0b;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+  .container { max-width: 960px; margin: 0 auto; }
+  header { text-align: center; padding: 12px 0 20px; }
+  header h1 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+  header p { margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
+  .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--accent); }
+  .formula { background: #0b1220; border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 6px; font-family: monospace; font-size: 0.95rem; margin: 8px 0; color: #bae6fd; }
+  .badge { display: inline-block; background: #0ea5e922; color: var(--accent); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; margin-bottom: 6px; }
+  .btn { background: var(--accent); color: #0f172a; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; margin-top: 8px; }
+  .btn-sec { background: var(--border); color: var(--text); }
+  .btn-ok { background: var(--ok); color: #052e16; }
+  .opts { display: grid; gap: 8px; margin-top: 10px; }
+  .opt { background: #0f172a; border: 1px solid var(--border); color: var(--text); text-align: left; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.correct { background: #14532d; border-color: var(--ok); }
+  .opt.wrong { background: #450a0a; border-color: var(--err); }
+  .sol { display: none; margin-top: 10px; background: #0b1220; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.88rem; }
+  .sol.show { display: block; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.82rem; overflow-x: auto; display: block; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: right; white-space: nowrap; }
+  th { background: #0b1220; color: var(--accent); }
+  td:first-child, th:first-child { text-align: left; }
+  .score { text-align: center; font-size: 0.95rem; color: var(--warn); margin-bottom: 12px; font-weight: 600; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Gemi Stabilitesi Sınav Simülatörü</h1>
+    <p>Gece yarısı modu: Sade, göz yormayan, direkt geçmeye odaklı</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('study', this)">Çalışma Alanı (Hap Bilgiler)</button>
+    <button class="tab" onclick="showTab('quiz', this)">Sınav Simülatörü (Soru 1–28)</button>
+    <button class="tab" onclick="showTab('ullage', this)">Ullage Tabloları (Soru 29–30)</button>
+  </div>
+
+  <!-- ÇALIŞMA ALANI -->
+  <div id="study" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge">Soru 2 – 5 Puan</span>
+        <h3>Yük Yükseltme / Alçaltma (Yeni GM)</h3>
+        <div class="formula">GG₁ = (w × d) / Δ<br>Yeni GM = Eski GM − GG₁</div>
+        <p style="font-size:0.86rem;color:var(--muted)">Yük <b>yukarı</b> çıkarsa G yukarı kayar → <b>GM azalır</b>. Yük aşağı inerse GM artar.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Soru 19 – 5 Puan</span>
+        <h3>Yüklemeden Sonra Yeni Draftlar</h3>
+        <div class="formula">Paralel Batma = w / TPC (cm)<br>Trim Değişikliği = (w × d) / MCT1cm (cm)<br>Baş / Kıç = Yarısını ekle, yarısını çıkar</div>
+        <p style="font-size:0.86rem;color:var(--muted)">F noktası gemi ortasındaysa trim değişikliğinin yarısı başa (+), yarısı kıça (−) uygulanır (yük öne konduysa).</p>
+      </div>
+      <div class="card">
+        <span class="badge">Soru 26 – 5 Puan</span>
+        <h3>Yoğunluk Değişimi (Mean Draft)</h3>
+        <div class="formula">DWA = (Δ × (1025 − ρ)) / (40 × TPC × 1000)</div>
+        <p style="font-size:0.86rem;color:var(--muted)">Veya direkt: FWA = Δ / (40 × TPC) cm.<br>Denizden (1025) tatlı/az yoğun suya girince batar, tersinde <b>yükselir</b>.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Soru 6 & 7 – Konteyner Adresi</span>
+        <h3>Bay – Row – Tier (6 Haneli Kod)</h3>
+        <div class="formula">[BAY (2 hane)] [ROW (2 hane)] [TIER (2 hane)]</div>
+        <p style="font-size:0.86rem;color:var(--muted)"><b>Bay:</b> Baştan kıça (38)<br><b>Row:</b> Merkez 00, sancak tek (01,03..), iskele çift (02,04..)<br><b>Tier:</b> Güverte üstü 80, 82, 84... Ambar 02, 04, 06...</p>
+      </div>
+      <div class="card">
+        <span class="badge">Soru 9 & 22</span>
+        <h3>Moment / Deplasman</h3>
+        <div class="formula">Boyuna Momentler / Δ = LCG<br>Enine Momentler / Δ = TCG (List için)</div>
+        <p style="font-size:0.86rem;color:var(--muted)">Soru 22'nin şıklarında TCG yoksa dikkat, hocanın orijinal kağıdındaki cevabı sınavda kontrol et.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Soru 31 – 4 Puan</span>
+        <h3>Ullage Report "Remarks" (3 Tane Yaz)</h3>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:0.86rem;color:var(--muted)">
+          <li>Yükleme/tahliye öncesi ROB miktarı belirtilir.</li>
+          <li>Tankta tespit edilen serbest su (free water) miktarı yazılır.</li>
+          <li>Ölçüm sırasındaki trim/list durumu ve sıcaklık not edilir.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SINAV SİMÜLATÖRÜ -->
+  <div id="quiz" class="panel">
+    <div class="score" id="scoreBox">Skor: 0 / 0</div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span style="font-size:0.9rem">Sayısal sorular (2, 19, 26) her basışta yeni sayılarla üretilir.</span>
+      <button class="btn" style="margin:0" onclick="renderQuiz()">Yeni Sayılarla Üret</button>
+    </div>
+    <div id="quizList"></div>
+  </div>
+
+  <!-- ULLAGE TABLOLARI -->
+  <div id="ullage" class="panel">
+    <div class="card">
+      <span class="badge">Soru 29 – 20 Puan (Gravity Correction Yöntemi)</span>
+      <h3>Damietta Limanı – 2m Aft Trim (M/T ERAS Tablosu)</h3>
+      <p style="font-size:0.86rem;color:var(--muted)">Verilenler: 15°C'de SG(vac) = 0.8415, Correction Factor = 0.00112. 2P'de önceden 10 cbm yük, 4S'te toplam 5 m³ su var.</p>
+      <button class="btn" onclick="toggleEl('u29steps')">Çözüm Adımlarını Göster / Gizle</button>
+      <div id="u29steps" class="sol show">
+        <b>1. Corr for T+H:</b> Trim = 2.00m (Aft). M/T ERAS tablosundan 2P, 2S, 4P, 4S için değer = <b>13.0 cm = 0.13 m</b>.<br>
+        <b>2. Correct Ullage:</b> Observed Ullage + 0.13 m.<br>
+        <b>3. Gravity Corr:</b> (Temp − 15) × 0.00112.<br>
+        <b>4. Actual SG (Vac):</b> 0.8415 − Gravity Corr.<br>
+        <b>5. SG (Air):</b> SG (Vac) − 0.0011.<br>
+        <b>6. Metric Tons:</b> Gross Observed Volume × SG.<br>
+        <b>Sonuç (Sınav Kağıdı):</b> Toplam Vol = <b>2645.634 m³</b> | Tons in Air = <b>2182.919 MT</b> | Tons in Vac = <b>2185.830 MT</b>.
+      </div>
+      <table>
+        <thead><tr><th>Tank</th><th>Temp °C</th><th>Obs Ullage</th><th>T+H</th><th>Corr Ullage</th><th>Gross Vol</th><th>Grav Corr</th><th>SG (Vac)</th><th>SG (Air)</th><th>MT (Air)</th><th>MT (Vac)</th></tr></thead>
+        <tbody>
+          <tr><td>CT 2P</td><td>26.2</td><td>1.802</td><td>0.13</td><td>1.932</td><td>638.108</td><td>0.0125</td><td>0.8290</td><td>0.8279</td><td>528.290</td><td>528.992</td></tr>
+          <tr><td>CT 2S</td><td>27.8</td><td>1.600</td><td>0.13</td><td>1.730</td><td>654.234</td><td>0.0143</td><td>0.8272</td><td>0.8261</td><td>540.463</td><td>541.182</td></tr>
+          <tr><td>CT 4P</td><td>30.4</td><td>1.869</td><td>0.13</td><td>1.999</td><td>669.382</td><td>0.0172</td><td>0.8243</td><td>0.8232</td><td>551.035</td><td>551.772</td></tr>
+          <tr><td>CT 4S</td><td>30.2</td><td>1.640</td><td>0.13</td><td>1.770</td><td>683.910</td><td>0.0170</td><td>0.8245</td><td>0.8234</td><td>563.131</td><td>563.884</td></tr>
+          <tr style="font-weight:bold;color:var(--ok)"><td>TOPLAM</td><td>-</td><td>-</td><td>-</td><td>-</td><td>2645.634</td><td>-</td><td>-</td><td>-</td><td>2182.919</td><td>2185.830</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <span class="badge">Soru 30 – 20 Puan (Table 54B / VCF Yöntemi)</span>
+      <h3>İzmir Aliağa – Fuel Oil (Density 0.90 kg/cm³ in Air)</h3>
+      <p style="font-size:0.86rem;color:var(--muted)">Verilenler: 2m trim, upright. Yükleme öncesi ROB = 12 MT.</p>
+      <button class="btn" onclick="toggleEl('u30steps')">Çözüm Adımlarını Göster / Gizle</button>
+      <div id="u30steps" class="sol show">
+        <b>1. Correct Ullage:</b> Observed Ullage + 0.13 m (2m aft trim için).<br>
+        <b>2. Net Standard Vol (15°C):</b> Gross Observed Vol × VCF (54B).<br>
+        <b>3. Metric Tons in Air:</b> Net Standard Vol × 0.90.<br>
+        <b>4. ROB Düşümü:</b> Toplam 2329.41 MT − 12 MT (ROB) = <b>2317.41 MT</b> (Net yüklenen).
+      </div>
+      <table>
+        <thead><tr><th>Tank</th><th>Temp °C</th><th>Obs Ullage</th><th>T+H</th><th>Corr Ullage</th><th>Gross Vol</th><th>VCF (54B)</th><th>Net Vol</th><th>Density</th><th>MT (Air)</th><th>MT (Vac)</th></tr></thead>
+        <tbody>
+          <tr><td>CT 2P</td><td>34</td><td>1.802</td><td>0.13</td><td>1.932</td><td>638.108</td><td>0.9853</td><td>628.728</td><td>0.90</td><td>565.855</td><td>566.547</td></tr>
+          <tr><td>CT 2S</td><td>36</td><td>1.600</td><td>0.13</td><td>1.730</td><td>654.234</td><td>0.9837</td><td>643.570</td><td>0.90</td><td>579.213</td><td>579.921</td></tr>
+          <tr><td>CT 4P</td><td>50</td><td>1.869</td><td>0.13</td><td>1.999</td><td>669.382</td><td>0.9728</td><td>651.175</td><td>0.90</td><td>586.057</td><td>586.774</td></tr>
+          <tr><td>CT 4S</td><td>51</td><td>1.640</td><td>0.13</td><td>1.770</td><td>688.910</td><td>0.9720</td><td>664.761</td><td>0.90</td><td>598.284</td><td>599.016</td></tr>
+          <tr style="font-weight:bold"><td>TOPLAM</td><td>-</td><td>-</td><td>-</td><td>-</td><td>2650.634</td><td>-</td><td>2588.234</td><td>-</td><td>2329.410</td><td>2332.257</td></tr>
+          <tr style="color:var(--warn)"><td>ROB</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-12.000</td><td>-</td></tr>
+          <tr style="font-weight:bold;color:var(--ok)"><td>NET YÜK</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>2317.410</td><td>-</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+function toggleEl(id) {
+  document.getElementById(id).classList.toggle('show');
+}
+function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+let score = 0, answered = 0;
+
+function generateQuestions() {
+  // Soru 2 dinamik
+  const disp2 = rnd(6, 12) * 1000;
+  const gm2 = (rnd(5, 12) / 10);
+  const w2 = rnd(4, 10) * 10;
+  const d2 = rnd(4, 10);
+  const gg1 = (w2 * d2) / disp2;
+  const newGm = (gm2 - gg1).toFixed(2);
+
+  // Soru 19 dinamik
+  const df19 = +(rnd(65, 80) / 10).toFixed(2);
+  const da19 = +(df19 + rnd(8, 14) / 10).toFixed(2);
+  const tpc19 = 20;
+  const mct19 = 180;
+  const w19 = rnd(2, 6) * 20;
+  const d19 = rnd(2, 4) * 10;
+  const sinkM = (w19 / tpc19) / 100;
+  const trimChangeM = ((w19 * d19) / mct19) / 100;
+  const nDf = (df19 + sinkM + trimChangeM / 2).toFixed(2);
+  const nDa = (da19 + sinkM - trimChangeM / 2).toFixed(2);
+
+  // Soru 26 dinamik
+  const disp26 = rnd(3, 6) * 1000;
+  const tpc26 = 20;
+  const rho26 = 1010;
+  const fwaMm = (disp26 / (40 * tpc26)) * 10;
+  const dwaMm = Math.round(fwaMm * (1025 - rho26) / 25);
+
+  return [
+    { q: '1. "TF" olarak sembollenen yükleme markası hangisidir?', opts: ['Kuzey Atlantik Kış yükleme hattı','Tatlı su yükleme hattı','Tropikal tatlı su yükleme hattı','Kış yükleme hattı','Tropikal su yükleme hattı'], ans: 2, exp: 'TF = Tropical Fresh (Tropikal tatlı su yükleme hattı).' },
+    { q: `2. Deplasmanı ${disp2} ton, GM'i ${gm2} m olan bir geminin ambarındaki ${w2} tonluk yük ${d2} m yükseltilirse yeni GM ne olur? (5 puan)`, opts: [`${newGm} m`,`${(Number(newGm)+0.05).toFixed(2)} m`,`${(Number(newGm)-0.04).toFixed(2)} m`,`${(gm2+gg1).toFixed(2)} m`,`${(gm2).toFixed(2)} m`], ans: 0, exp: `GG₁ = (${w2} × ${d2}) / ${disp2} = ${gg1.toFixed(3)} m.<br>Yük yukarı çıktığı için GM azalır: ${gm2} − ${gg1.toFixed(3)} = <b>${newGm} m</b>.` },
+    { q: '3. Bir gemide yüklerle ilgili yapılan işlemlerden "Lashing" hangisidir?', opts: ['Yüklerin istifi','Yüklerin sayılması','Yüklerin bağlanması','Yüklerin seperasyonu','Yüklerin markalanması'], ans: 2, exp: 'Lashing = Yüklerin emniyete alınması / bağlanmasıdır.' },
+    { q: '4. Baş: 4.40 m, Kıç: 5.20 m, Vasat: 4.90 m okunan geminin durumu nedir?', opts: ['Hogging (Vasatta yükselme)','Sagging (Vasatta çökme)','Overload','Düz gemi','Başlı gemi'], ans: 1, exp: 'Ortalama draft = (4.40 + 5.20)/2 = 4.80 m. Vasat (4.90 m) ortalamadan büyük olduğu için gemi ortadan çökmüştür (<b>Sagging</b>).' },
+    { q: '5. Tatlı suyun doğurduğu draft farkı (FWA) hangisidir?', opts: ['Yaz yükleme hattı ile tatlı su hattı arasındaki mesafedir','Mean draft ile tatlı su hattı arasındaki mesafe','Tropikal su hattı ile tatlı su hattı arasındaki mesafe','Yaz yükleme su hattı ile mean draft arasındaki mesafe','Baş draft ile kıç draft arasındaki fark'], ans: 0, exp: 'FWA, S (Summer) ile F (Fresh) çizgileri arasındaki mesafedir.' },
+    { q: '6. Bay 38 planında "X" işaretli konteynerin (Row 04, Tier 88) doğru gösterimi hangisidir?', opts: ['388804','883804','880438','380488','043888'], ans: 3, exp: 'Format: Bay-Row-Tier → 38 04 88.' },
+    { q: '8. GM\'i negatif olduğu için bayılan bir gemiyi düzeltmede uygulanacak yol hangisi DEĞİLDİR?', opts: ['Boş balast tanklara önce orta bölmeyle deniz suyu almak','Bölmeli safra tanklarından yattığı taraftaki tanka safra almak','Kereste yükünde ambar dibinden yukarı yükü ıslatarak G\'yi aşağı çekmek','Bölmeli safra tanklarından yüksek taraftaki tanka safra almamak','Geminin yattığı yöndeki balast tanklarındaki suyu basmak'], ans: 4, exp: 'Yattığı taraftan su basmak G\'yi yüksek tarafa kaydırır ve gemiyi diğer tarafa daha tehlikeli şekilde bayıltabilir.' },
+    { q: '9. Bir gemide boyuna momentler toplamının deplasmana bölümü ile hangisi hesaplanır?', opts: ['Trim','Trim değişikliği','Mean Draft','LCG','KG'], ans: 3, exp: 'Boyuna momentler / Δ = LCG.' },
+    { q: '10. Tankerlerde yük hortumlarının bağlandığı yere ne isim verilir?', opts: ['Pompa dairesi','Manifolt','Boru devresi','Aleç kapağı','Overflov'], ans: 1, exp: 'Sahil hortumları manifold\'a bağlanır.' },
+    { q: '11. Hangisi tanklardaki yük miktarı tespit edilirken yapılan ölçümlerden DEĞİLDİR?', opts: ['Ullage ölçüsü','Malın sıcaklığı','Geminin trimi','Ölçüm zamanı','Geminin meyli'], ans: 3, exp: 'Ölçüm zamanı hacim/ağırlık hesabında doğrudan kullanılan bir ölçüm değildir.' },
+    { q: '13. Hangisi "tier"ın tanımıdır?', opts: ['Gemi eni doğrultusunda sıra','Konteyner katlarını ifade eder, ambar tabanından ve ambar kapağından yukarı numaralanır','Boyuna sıra','Yükleme planı','Lashing kitabı'], ans: 1, exp: 'Tier = Dikey kat (yükseklik).' },
+    { q: '17. Serbest sıvı etkisinden (FSE) dolayı oluşan GM küçülmesinde hangisine ihtiyaç YOKTUR?', opts: ['Bölmenin genişliği','Sıvının cinsi','Sıvının yoğunluğu','Bölmenin uzunluğu','Deniz suyunun yoğunluğu'], ans: 1, exp: 'FSE = (L × B³ × ρ_sıvı) / (12 × Δ) formülünde sıvının cinsi değil yoğunluğu kullanılır.' },
+    { q: `19. Baş ${df19} m, Kıç ${da19} m. F ortada. F'nin ${d19} m önüne ${w19} ton yüklenirse yeni draftlar ne olur? (TPC=${tpc19}, MCT1cm=${mct19})`, opts: [`Baş: ${nDf} m Kıç: ${nDa} m`,`Baş: ${nDa} m Kıç: ${nDf} m`,`Baş: ${(Number(nDf)+0.1).toFixed(2)} m Kıç: ${(Number(nDa)+0.1).toFixed(2)} m`,`Baş: ${df19} m Kıç: ${da19} m`,`Baş: ${(Number(nDf)-0.08).toFixed(2)} m Kıç: ${(Number(nDa)+0.08).toFixed(2)} m`], ans: 0, exp: `Paralel batma = ${w19}/${tpc19} = ${(sinkM*100).toFixed(1)} cm (${sinkM.toFixed(3)} m).<br>Trim değ. = (${w19}×${d19})/${mct19} = ${(trimChangeM*100).toFixed(1)} cm (${trimChangeM.toFixed(3)} m).<br>Baş = ${df19} + ${sinkM.toFixed(3)} + ${(trimChangeM/2).toFixed(3)} = <b>${nDf} m</b><br>Kıç = ${da19} + ${sinkM.toFixed(3)} − ${(trimChangeM/2).toFixed(3)} = <b>${nDa} m</b>` },
+    { q: '20. VRL (Vapour Return Line) devresinin işlevi nedir?', opts: ['Ana tahliye devresi','İnert & N2 verme','Yükleme sırasında oluşan zehirli gazların sahile tahliyesi veya vapour balance','Stripping','Dolum devresi'], ans: 2, exp: 'VRL = Vapour Return Line.' },
+    { q: `26. Yüklü deplasmanı ${disp26} ton, TPC ${tpc26} ton. Yoğunluğu ${rho26} kg/m³ suda yükleyip deniz suyuna (1025) çıktığında mean draft ne kadar değişir?`, opts: [`${dwaMm} mm`,`${dwaMm+12} mm`,`${Math.max(10,dwaMm-10)} mm`,`${Math.round(fwaMm)} mm`,`${dwaMm+20} mm`], ans: 0, exp: `FWA = ${disp26} / (40 × ${tpc26}) = ${(fwaMm/10).toFixed(2)} cm = ${fwaMm.toFixed(1)} mm.<br>Değişim = ${fwaMm.toFixed(1)} × (1025 − ${rho26}) / 25 = <b>${dwaMm} mm</b>.` },
+    { q: '28. Tankerlerde yükleme sonrası statik elektrik dikkate alınarak su kontrolü hangi yöntemle yapılır?', opts: ['Sadece UTI','İskandil','Floating gauge','Tank radar','UTI ve uygun macun kullanılarak'], ans: 4, exp: 'UTI (Ullage Temperature Interface) cihazı ve su macunu (water finding paste).' }
+  ];
+}
+
+function renderQuiz() {
+  score = 0; answered = 0;
+  document.getElementById('scoreBox').textContent = 'Skor: 0 / 0';
+  const qs = generateQuestions();
+  const list = document.getElementById('quizList');
+  list.innerHTML = '';
+  qs.forEach((item, idx) => {
+    const c = document.createElement('div');
+    c.className = 'card';
+    c.innerHTML = `<h3>${item.q}</h3><div class="opts"></div><div class="sol" id="sol-${idx}">${item.exp}</div>`;
+    const optsDiv = c.querySelector('.opts');
+    // şıkları karıştır
+    const indexed = item.opts.map((t, i) => ({ t, ok: i === item.ans })).sort(() => Math.random() - 0.5);
+    let done = false;
+    indexed.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = o.t;
+      b.onclick = () => {
+        if (done) return;
+        done = true; answered++;
+        if (o.ok) { b.classList.add('correct'); score++; }
+        else { b.classList.add('wrong'); }
+        document.getElementById(`sol-${idx}`).classList.add('show');
+        document.getElementById('scoreBox').textContent = `Skor: ${score} / ${answered}`;
+      };
+      optsDiv.appendChild(b);
+    });
+    list.appendChild(c);
+  });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
